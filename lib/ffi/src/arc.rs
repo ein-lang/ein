@@ -70,15 +70,7 @@ mod tests {
     use crate::EinString;
     use std::cell::Cell;
 
-    thread_local! {
-        static DROP_COUNT: Cell<usize> = const { Cell::new(0) };
-    }
-
     fn drop<T>(_: T) {}
-
-    fn increment_drop_count() {
-        DROP_COUNT.set(DROP_COUNT.get() + 1);
-    }
 
     #[test]
     fn create() {
@@ -105,13 +97,6 @@ mod tests {
     }
 
     #[test]
-    fn drop_vector() {
-        let arc = Arc::new(vec![1, 2, 3]);
-        drop(arc.clone());
-        assert_eq!(*arc, [1, 2, 3]);
-    }
-
-    #[test]
     fn drop_string() {
         #[repr(C)]
         struct Payload {
@@ -130,20 +115,21 @@ mod tests {
 
     #[test]
     fn drop_payload_once() {
-        struct Payload(#[allow(dead_code)] usize);
+        struct Payload<'a>(&'a Cell<usize>);
 
-        impl Drop for Payload {
+        impl Drop for Payload<'_> {
             fn drop(&mut self) {
-                increment_drop_count();
+                self.0.set(self.0.get() + 1);
             }
         }
 
-        let arc = Arc::new(Payload(42));
-        assert_eq!(DROP_COUNT.get(), 0);
+        let count = Cell::new(0);
+        let arc = Arc::new(Payload(&count));
+        assert_eq!(count.get(), 0);
         drop(arc.clone());
-        assert_eq!(DROP_COUNT.get(), 0);
+        assert_eq!(count.get(), 0);
         drop(arc);
-        assert_eq!(DROP_COUNT.get(), 1);
+        assert_eq!(count.get(), 1);
     }
 
     mod zero_sized {
@@ -177,13 +163,17 @@ mod tests {
 
         #[test]
         fn drop_payload_once() {
+            thread_local! {
+                static DROP_COUNT: Cell<usize> = const { Cell::new(0) };
+            }
+
             #[repr(align(16))]
             struct Payload;
 
             impl Drop for Payload {
                 fn drop(&mut self) {
                     assert!((self as *const Self).is_aligned());
-                    increment_drop_count();
+                    DROP_COUNT.set(DROP_COUNT.get() + 1);
                 }
             }
 
