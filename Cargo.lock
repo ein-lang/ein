@@ -237,7 +237,7 @@ checksum = "da85d9fba29c8a779a018a6f0e5f13982c063e7bb476bad1e7deab5f2455a9cb"
 [[package]]
 name = "eir"
 version = "0.1.0"
-source = "git+https://github.com/ein-lang/eir?branch=main#af7aa97cee66cc76b9618ee13fa8fea14b767cbe"
+source = "git+https://github.com/ein-lang/eir?branch=main#9c81f7d48ed0777d28fdb51366cbd565105d473d"
 dependencies = [
  "once_cell",
  "pretty_assertions",
@@ -246,7 +246,7 @@ dependencies = [
 [[package]]
 name = "eir-fmm"
 version = "0.1.0"
-source = "git+https://github.com/ein-lang/eir?branch=main#af7aa97cee66cc76b9618ee13fa8fea14b767cbe"
+source = "git+https://github.com/ein-lang/eir?branch=main#9c81f7d48ed0777d28fdb51366cbd565105d473d"
 dependencies = [
  "eir",
  "fmm",
