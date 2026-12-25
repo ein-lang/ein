@@ -32,7 +32,7 @@ impl std::fmt::Display for BuildError {
             } => write!(
                 formatter,
                 "\"{}\" module not found in system package \"{}\"",
-                &main_function_module_name,
+                main_function_module_name,
                 external_package.name(),
             ),
             Self::ModuleCircularDependency(file_path) => write!(

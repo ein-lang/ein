@@ -47,15 +47,13 @@ impl Display for CompileError {
             Self::FunctionExpected(source_information) => {
                 write!(formatter, "function expected\n{source_information}")
             }
-            Self::MainFunctionNotFound(path) => write!(
-                formatter,
-                "main function not found in main module {}",
-                &path
-            ),
+            Self::MainFunctionNotFound(path) => {
+                write!(formatter, "main function not found in main module {}", path)
+            }
             Self::RecordElementNotFound { record_type, name } => write!(
                 formatter,
                 "element \"{}\" not found in record type\n{}",
-                &name,
+                name,
                 record_type.source_information()
             ),
             Self::RecordEqualOperation(source_information) => write!(

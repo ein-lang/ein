@@ -60,7 +60,7 @@ impl Display for SourceInformation {
             formatter,
             "{}\n{}\t{}\n{}\t{}^",
             self.source_name,
-            &line_information,
+            line_information,
             self.line,
             str::repeat(" ", line_information.len()),
             str::repeat(" ", self.location.column_number() - 1),

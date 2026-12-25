@@ -45,7 +45,7 @@ impl FilePath {
     pub fn has_extension(&self, file_extension: &str) -> bool {
         let has_extension = || {
             let component = self.components.last()?;
-            let element = component.split('.').last()?;
+            let element = component.split('.').next_back()?;
 
             Some(if element == component {
                 file_extension.is_empty()

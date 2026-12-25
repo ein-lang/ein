@@ -79,7 +79,7 @@ impl<'a> ModuleCompiler<'a> {
 
         self.logger.log(&format!(
             "compiling module {}",
-            &module_path.external_unresolved()
+            module_path.external_unresolved()
         ))?;
 
         let (module_object_data, module_interface) =
