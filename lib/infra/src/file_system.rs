@@ -37,7 +37,7 @@ impl<'a> FileSystem<'a> {
             let url = if let Some(url) = repository
                 .find_remote("origin")
                 .ok()
-                .and_then(|origin| origin.url().map(String::from))
+                .and_then(|origin| origin.url().map(String::from).ok())
             {
                 url::Url::parse(&url)?
             } else {
@@ -133,5 +133,64 @@ impl<'a> app::FileSystem for FileSystem<'a> {
             .map_err(|source| InfrastructureError::WriteFile { path, source })?;
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use app::FileSystem as _;
+
+    fn create_repository(path: &std::path::Path) -> git2::Repository {
+        let repository = git2::Repository::init(path).unwrap();
+        let signature = git2::Signature::now("foo", "foo@example.com").unwrap();
+
+        repository
+            .commit(
+                Some("HEAD"),
+                &signature,
+                &signature,
+                "foo",
+                &repository
+                    .find_tree(repository.index().unwrap().write_tree().unwrap())
+                    .unwrap(),
+                &[],
+            )
+            .unwrap();
+
+        repository
+    }
+
+    fn read_repository(path: &std::path::Path) -> app::Repository {
+        FileSystem::new(&FilePathConverter::new(path))
+            .read_repository(&app::FilePath::new(Vec::<&str>::new()))
+            .unwrap()
+            .unwrap()
+    }
+
+    #[test]
+    fn read_repository_with_origin() {
+        let directory = tempfile::tempdir().unwrap();
+
+        create_repository(directory.path())
+            .remote("origin", "https://example.com/foo/bar")
+            .unwrap();
+
+        assert_eq!(
+            read_repository(directory.path()).url().as_str(),
+            "https://example.com/foo/bar"
+        );
+    }
+
+    #[test]
+    fn read_repository_without_origin() {
+        let directory = tempfile::tempdir().unwrap();
+
+        create_repository(directory.path());
+
+        assert_eq!(
+            read_repository(directory.path()).url(),
+            &url::Url::from_directory_path(directory.path()).unwrap()
+        );
     }
 }
