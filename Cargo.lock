@@ -203,13 +203,7 @@ dependencies = [
 
 [[package]]
 name = "ein-ffi"
-version = "0.6.0"
-
-[[package]]
-name = "ein-ffi"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a3b3bd6a8c3cddb8adc279b239744c6b6fb0840baf06513eef980a31f777da5"
+version = "0.6.1"
 
 [[package]]
 name = "eir"
@@ -650,7 +644,7 @@ checksum = "1df8c4ec4b0627e53bdf214615ad287367e482558cf84b109250b37464dc03ae"
 name = "prelude"
 version = "0.1.0"
 dependencies = [
- "ein-ffi 0.6.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "ein-ffi",
 ]
 
 [[package]]

@@ -3,7 +3,13 @@ mod arc_buffer;
 
 use arc_block::*;
 pub use arc_buffer::*;
-use std::{alloc::Layout, marker::PhantomData, ops::Deref};
+use std::{
+    alloc::Layout,
+    marker::PhantomData,
+    mem::{needs_drop, size_of},
+    ops::Deref,
+    ptr::write,
+};
 
 #[derive(Debug)]
 #[repr(C)]
@@ -14,11 +20,13 @@ pub struct Arc<T> {
 
 impl<T> Arc<T> {
     pub fn new(payload: T) -> Self {
-        let mut block = ArcBlock::new(Layout::new::<T>());
+        let mut block = if size_of::<T>() == 0 && !needs_drop::<T>() {
+            ArcBlock::null()
+        } else {
+            ArcBlock::new(Layout::new::<T>())
+        };
 
-        unsafe {
-            *(block.ptr_mut() as *mut T) = payload;
-        }
+        unsafe { write(block.ptr_mut(), payload) };
 
         Self {
             block,
@@ -37,7 +45,7 @@ impl<T> Deref for Arc<T> {
     type Target = T;
 
     fn deref(&self) -> &T {
-        unsafe { &*(self.block.ptr() as *const T) }
+        unsafe { &*self.block.ptr() }
     }
 }
 
@@ -59,6 +67,8 @@ impl<T> Drop for Arc<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::EinString;
+    use std::cell::Cell;
 
     fn drop<T>(_: T) {}
 
@@ -77,6 +87,49 @@ mod tests {
     #[test]
     fn load_payload() {
         assert_eq!(*Arc::new(42), 42);
+    }
+
+    #[test]
+    fn drop_box() {
+        let arc = Arc::new(Box::new(42));
+        drop(arc.clone());
+        assert_eq!(**arc, 42);
+    }
+
+    #[test]
+    fn drop_string() {
+        #[repr(C)]
+        struct Payload {
+            number: usize,
+            string: EinString,
+        }
+
+        let arc = Arc::new(Payload {
+            number: 8,
+            string: "foo".into(),
+        });
+        drop(arc.clone());
+        assert_eq!(arc.number, 8);
+        assert_eq!(arc.string, "foo".into());
+    }
+
+    #[test]
+    fn drop_payload_once() {
+        struct Payload<'a>(&'a Cell<usize>);
+
+        impl Drop for Payload<'_> {
+            fn drop(&mut self) {
+                self.0.set(self.0.get() + 1);
+            }
+        }
+
+        let count = Cell::new(0);
+        let arc = Arc::new(Payload(&count));
+        assert_eq!(count.get(), 0);
+        drop(arc.clone());
+        assert_eq!(count.get(), 0);
+        drop(arc);
+        assert_eq!(count.get(), 1);
     }
 
     mod zero_sized {
@@ -98,6 +151,38 @@ mod tests {
         #[allow(clippy::unit_cmp)]
         fn load_payload() {
             assert_eq!(*Arc::new(()), ());
+        }
+
+        #[test]
+        fn align_payload() {
+            #[repr(align(16))]
+            struct Payload;
+
+            assert!((&*Arc::new(Payload) as *const Payload).is_aligned());
+        }
+
+        #[test]
+        fn drop_payload_once() {
+            thread_local! {
+                static DROP_COUNT: Cell<usize> = const { Cell::new(0) };
+            }
+
+            #[repr(align(16))]
+            struct Payload;
+
+            impl Drop for Payload {
+                fn drop(&mut self) {
+                    assert!((self as *const Self).is_aligned());
+                    DROP_COUNT.set(DROP_COUNT.get() + 1);
+                }
+            }
+
+            let arc = Arc::new(Payload);
+            assert_eq!(DROP_COUNT.get(), 0);
+            drop(arc.clone());
+            assert_eq!(DROP_COUNT.get(), 0);
+            drop(arc);
+            assert_eq!(DROP_COUNT.get(), 1);
         }
     }
 }

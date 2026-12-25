@@ -9,3 +9,6 @@ members = [
   "lib/prelude/ffi",
 ]
 exclude = ["tmp"]
+
+[patch.crates-io]
+ein-ffi = { path = "lib/ffi" }
