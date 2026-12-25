@@ -19,7 +19,7 @@ Note that we need to install LLVM from the external repository to get the specif
 
 ```sh
 sudo apt install cargo git
-curl -fsSL https://apt.llvm.org/llvm.sh | sudo bash -s 11
+curl -fsSL https://apt.llvm.org/llvm.sh | sudo bash -s 23
 ```
 
 #### On macOS
