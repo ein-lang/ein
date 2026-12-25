@@ -1,7 +1,7 @@
 use std::{
     alloc::{alloc, dealloc, Layout},
     mem::size_of,
-    ptr::{drop_in_place, null, NonNull},
+    ptr::{addr_of, drop_in_place, null, NonNull},
     sync::atomic::{fence, AtomicUsize, Ordering},
 };
 
@@ -21,12 +21,14 @@ struct ArcInner {
 
 impl ArcBlock {
     pub fn new(layout: Layout) -> Self {
-        let pointer = unsafe { &mut *(alloc(Self::inner_layout(layout)) as *mut ArcInner) };
+        unsafe {
+            let pointer = alloc(Self::inner_layout(layout)) as *mut ArcInner;
 
-        pointer.count = AtomicUsize::new(INITIAL_COUNT);
+            (*pointer).count = AtomicUsize::new(INITIAL_COUNT);
 
-        Self {
-            pointer: &pointer.payload as *const () as *const u8,
+            Self {
+                pointer: addr_of!((*pointer).payload) as *const u8,
+            }
         }
     }
 
@@ -38,7 +40,7 @@ impl ArcBlock {
         if size_of::<T>() == 0 {
             NonNull::dangling().as_ptr()
         } else {
-            &self.inner().payload as *const () as *const T
+            unsafe { addr_of!((*self.inner_pointer()).payload) as *const T }
         }
     }
 

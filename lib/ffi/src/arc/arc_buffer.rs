@@ -1,5 +1,8 @@
 use super::arc_block::ArcBlock;
-use std::alloc::Layout;
+use std::{
+    alloc::Layout,
+    ptr::{addr_of, addr_of_mut},
+};
 
 #[derive(Debug)]
 #[repr(C)]
@@ -39,9 +42,9 @@ impl ArcBuffer {
             if self.block.is_null() {
                 std::slice::from_raw_parts(core::ptr::NonNull::dangling().as_ptr(), 0)
             } else {
-                let inner = &*self.block.ptr::<ArcBufferInner>();
+                let inner = self.block.ptr::<ArcBufferInner>();
 
-                std::slice::from_raw_parts(&inner.first_byte, inner.length)
+                std::slice::from_raw_parts(addr_of!((*inner).first_byte), (*inner).length)
             }
         }
     }
@@ -51,9 +54,9 @@ impl ArcBuffer {
             if self.block.is_null() {
                 std::slice::from_raw_parts_mut(core::ptr::NonNull::dangling().as_ptr(), 0)
             } else {
-                let inner = &mut *self.block.ptr_mut::<ArcBufferInner>();
+                let inner = self.block.ptr_mut::<ArcBufferInner>();
 
-                std::slice::from_raw_parts_mut(&mut inner.first_byte, inner.length)
+                std::slice::from_raw_parts_mut(addr_of_mut!((*inner).first_byte), (*inner).length)
             }
         }
     }
