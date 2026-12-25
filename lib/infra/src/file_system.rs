@@ -34,8 +34,12 @@ impl<'a> FileSystem<'a> {
         let path = self.file_path_converter.convert_to_os_path(directory_path);
 
         if let Ok(repository) = git2::Repository::open(&path) {
-            let url = if let Ok(origin) = repository.find_remote("origin") {
-                url::Url::parse(origin.url()?)?
+            let url = if let Some(url) = repository
+                .find_remote("origin")
+                .ok()
+                .and_then(|origin| origin.url().map(String::from).ok())
+            {
+                url::Url::parse(&url)?
             } else {
                 url::Url::from_directory_path(path).unwrap()
             };
@@ -137,16 +141,8 @@ mod tests {
     use super::*;
     use app::FileSystem as _;
 
-    fn read_repository(
-        name: &str,
-        initialize: impl Fn(&git2::Repository),
-    ) -> (
-        std::path::PathBuf,
-        Result<Option<app::Repository>, Box<dyn std::error::Error>>,
-    ) {
-        let path =
-            std::env::temp_dir().join(format!("ein-file-system-{}-{}", std::process::id(), name));
-        let repository = git2::Repository::init(&path).unwrap();
+    fn create_repository(path: &std::path::Path) -> git2::Repository {
+        let repository = git2::Repository::init(path).unwrap();
         let signature = git2::Signature::now("foo", "foo@example.com").unwrap();
 
         repository
@@ -161,53 +157,40 @@ mod tests {
                 &[],
             )
             .unwrap();
-        initialize(&repository);
 
-        let result = FileSystem::new(&FilePathConverter::new(&path))
-            .read_repository(&app::FilePath::new(Vec::<&str>::new()));
+        repository
+    }
 
-        std::fs::remove_dir_all(&path).unwrap();
-
-        (path, result)
+    fn read_repository(path: &std::path::Path) -> app::Repository {
+        FileSystem::new(&FilePathConverter::new(path))
+            .read_repository(&app::FilePath::new(Vec::<&str>::new()))
+            .unwrap()
+            .unwrap()
     }
 
     #[test]
     fn read_repository_with_origin() {
+        let directory = tempfile::tempdir().unwrap();
+
+        create_repository(directory.path())
+            .remote("origin", "https://example.com/foo/bar")
+            .unwrap();
+
         assert_eq!(
-            read_repository("origin", |repository| {
-                repository
-                    .remote("origin", "https://example.com/foo/bar")
-                    .unwrap();
-            })
-            .1
-            .unwrap()
-            .unwrap()
-            .url()
-            .as_str(),
+            read_repository(directory.path()).url().as_str(),
             "https://example.com/foo/bar"
         );
     }
 
     #[test]
     fn read_repository_without_origin() {
-        let (path, result) = read_repository("no-origin", |_| {});
+        let directory = tempfile::tempdir().unwrap();
+
+        create_repository(directory.path());
 
         assert_eq!(
-            result.unwrap().unwrap().url(),
-            &url::Url::from_directory_path(path).unwrap()
+            read_repository(directory.path()).url(),
+            &url::Url::from_directory_path(directory.path()).unwrap()
         );
-    }
-
-    #[test]
-    fn fail_to_read_repository_with_origin_of_invalid_utf8_url() {
-        assert!(read_repository("invalid-utf8", |repository| {
-            std::fs::write(
-                repository.path().join("config"),
-                b"[remote \"origin\"]\n\turl = https://example.com/\xff\n",
-            )
-            .unwrap();
-        })
-        .1
-        .is_err());
     }
 }

@@ -11,3 +11,6 @@ git2 = { version = "0.22", features = ["https"] }
 termcolor = "1"
 url = "2"
 which = "8"
+
+[dev-dependencies]
+tempfile = "3"
