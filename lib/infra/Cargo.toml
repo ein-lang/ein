@@ -10,4 +10,4 @@ lang = { path = "../lang" }
 git2 = "0.17"
 termcolor = "1"
 url = "2"
-which = "4"
+which = "8"
