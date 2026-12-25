@@ -59,7 +59,7 @@ mod tests {
         let reference_type_resolver = ReferenceTypeResolver::new(&module);
         let type_equality_checker = TypeEqualityChecker::new(reference_type_resolver);
 
-        let cases: &[((Type, Type), bool)] = &[
+        for ((one, other), result) in &[
             (
                 (
                     types::Boolean::new(SourceInformation::dummy()).into(),
@@ -142,9 +142,7 @@ mod tests {
                 ),
                 true,
             ),
-        ];
-
-        for ((one, other), result) in cases {
+        ] {
             assert_eq!(type_equality_checker.equal(one, other), Ok(*result));
         }
     }
