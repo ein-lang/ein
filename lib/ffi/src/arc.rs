@@ -3,7 +3,13 @@ mod arc_buffer;
 
 use arc_block::*;
 pub use arc_buffer::*;
-use std::{alloc::Layout, marker::PhantomData, mem::needs_drop, ops::Deref, ptr::write};
+use std::{
+    alloc::Layout,
+    marker::PhantomData,
+    mem::{needs_drop, size_of},
+    ops::Deref,
+    ptr::write,
+};
 
 #[derive(Debug)]
 #[repr(C)]

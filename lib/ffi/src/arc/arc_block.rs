@@ -1,5 +1,6 @@
 use std::{
     alloc::{alloc, dealloc, Layout},
+    mem::size_of,
     ptr::{drop_in_place, null, NonNull},
     sync::atomic::{fence, AtomicUsize, Ordering},
 };
