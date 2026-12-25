@@ -1,6 +1,6 @@
 use std::{
     alloc::{alloc, dealloc, Layout},
-    ptr::{drop_in_place, null},
+    ptr::{drop_in_place, null, NonNull},
     sync::atomic::{fence, AtomicUsize, Ordering},
 };
 
@@ -38,11 +38,15 @@ impl ArcBlock {
     }
 
     pub fn ptr(&self) -> *const u8 {
-        &self.inner().payload as *const () as *const u8
+        if self.is_null() {
+            NonNull::<ArcInner>::dangling().as_ptr() as *const u8
+        } else {
+            &self.inner().payload as *const () as *const u8
+        }
     }
 
     pub fn ptr_mut(&mut self) -> *mut u8 {
-        &self.inner().payload as *const () as *mut u8
+        self.ptr() as *mut u8
     }
 
     pub fn is_null(&self) -> bool {
@@ -112,6 +116,15 @@ mod tests {
     #[test]
     fn create_null() {
         ArcBlock::null();
+    }
+
+    #[test]
+    fn get_pointer_of_null() {
+        let mut block = ArcBlock::null();
+
+        assert!(!block.ptr().is_null());
+        assert_eq!(block.ptr() as usize % align_of::<ArcInner>(), 0);
+        assert_eq!(block.ptr_mut() as *const u8, block.ptr());
     }
 
     #[test]

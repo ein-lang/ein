@@ -38,16 +38,9 @@ impl VariableConstraintSet {
     }
 
     fn get_constraint(&mut self, variable: &types::Variable) -> &mut VariableConstraint {
-        let id = variable.id();
-
-        if self.constraints.get(&id).is_none() {
-            self.constraints.insert(
-                id,
-                VariableConstraint::new(variable.source_information().clone()),
-            );
-        }
-
-        self.constraints.get_mut(&id).unwrap()
+        self.constraints
+            .entry(variable.id())
+            .or_insert_with(|| VariableConstraint::new(variable.source_information().clone()))
     }
 
     pub fn constraints(&self) -> &HashMap<usize, VariableConstraint> {

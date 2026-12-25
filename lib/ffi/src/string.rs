@@ -66,7 +66,7 @@ impl EinString {
             .char_indices()
             .nth(index)
             .map(|(index, _)| index)
-            .unwrap_or_else(|| string.as_bytes().len())
+            .unwrap_or_else(|| string.len())
     }
 }
 
