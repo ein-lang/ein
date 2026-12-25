@@ -237,7 +237,7 @@ checksum = "da85d9fba29c8a779a018a6f0e5f13982c063e7bb476bad1e7deab5f2455a9cb"
 [[package]]
 name = "eir"
 version = "0.1.0"
-source = "git+https://github.com/ein-lang/eir?branch=main#9c81f7d48ed0777d28fdb51366cbd565105d473d"
+source = "git+https://github.com/ein-lang/eir?branch=main#eddc7d8ccca9dbd013041ac809e97f52375e0eaa"
 dependencies = [
  "once_cell",
  "pretty_assertions",
@@ -246,7 +246,7 @@ dependencies = [
 [[package]]
 name = "eir-fmm"
 version = "0.1.0"
-source = "git+https://github.com/ein-lang/eir?branch=main#9c81f7d48ed0777d28fdb51366cbd565105d473d"
+source = "git+https://github.com/ein-lang/eir?branch=main#eddc7d8ccca9dbd013041ac809e97f52375e0eaa"
 dependencies = [
  "eir",
  "fmm",
@@ -290,7 +290,7 @@ checksum = "5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175"
 [[package]]
 name = "fmm"
 version = "0.2.1"
-source = "git+https://github.com/raviqqe/fmm?branch=main#8d5ad99be11ff7b2bbf0b377129f4c19b1e89cae"
+source = "git+https://github.com/raviqqe/fmm?branch=main#c1134f4db9e1dc2cfc46dcedf9b39e091d96e22a"
 dependencies = [
  "fnv",
  "indexmap",
@@ -302,7 +302,7 @@ dependencies = [
 [[package]]
 name = "fmm-llvm"
 version = "0.2.1"
-source = "git+https://github.com/raviqqe/fmm?branch=main#8d5ad99be11ff7b2bbf0b377129f4c19b1e89cae"
+source = "git+https://github.com/raviqqe/fmm?branch=main#c1134f4db9e1dc2cfc46dcedf9b39e091d96e22a"
 dependencies = [
  "fmm",
  "fnv",
