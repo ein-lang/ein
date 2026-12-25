@@ -15,9 +15,11 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7.0.1
+      - uses: ruby/setup-ruby@v1.349.0
+        with:
+          bundler-cache: true
       - uses: raviqqe/enable-homebrew@v1.0.6
       - run: tools/ci/setup.sh
-      - uses: ruby/setup-ruby@v1.349.0
       - run: sudo apt update --fix-missing
       - run: sudo apt install clang valgrind
       - run: tools/integration_test.sh
