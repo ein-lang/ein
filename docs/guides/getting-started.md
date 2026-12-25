@@ -18,31 +18,25 @@ Run the following commands in your terminal to install the required software.
 Note that we need to install LLVM from the external repository to get the specific version of it.
 
 ```sh
-sudo apt install cargo curl git gnupg libssl-dev libzstd-dev lsb-release pkg-config software-properties-common
-curl -fsSL https://apt.llvm.org/llvm.sh | sudo bash -s 23
-sudo apt install libpolly-23-dev
-export PATH=/usr/lib/llvm-23/bin:$PATH
+sudo apt install cargo git
+curl -fsSL https://apt.llvm.org/llvm.sh | sudo bash -s 11
 ```
 
 #### On macOS
 
-To install `clang`, install Xcode from the App Store.
-Also, install the other software via [Homebrew](https://brew.sh/) by running the following commands in your terminal.
+To install `clang` and `llc`, install Xcode from the App Store.
+Also, install the `cargo` and `git` commands via [Homebrew](https://brew.sh/) by running the following command in your terminal.
 
 ```sh
-brew install git llvm@23 openssl@3 rust
-export PATH=$PATH:$(brew --prefix)/opt/llvm@23/bin
+brew install git rust
 ```
 
 ### Installing the `ein` command
 
-Run the following commands in your terminal.
-The `EIN_ROOT` environment variable tells the `ein` command where to find the prelude library.
+Run the following command in your terminal.
 
 ```sh
-git clone https://github.com/ein-lang/ein ~/ein
-cargo install --locked --path ~/ein/cmd/ein
-export EIN_ROOT=~/ein
+cargo install --git https://github.com/ein-lang/ein --branch main
 ```
 
 Then, you should be able to run an `ein` command in your shell. Make sure that the `cargo`'s binary directory is included in your `PATH` environment variable.

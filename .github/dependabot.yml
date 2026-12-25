@@ -6,13 +6,6 @@ updates:
       interval: daily
   - package-ecosystem: cargo
     directory: /
-    groups:
-      fmm:
-        patterns:
-          - eir
-          - eir-*
-          - fmm
-          - fmm-*
     schedule:
       interval: daily
   - package-ecosystem: bundler
