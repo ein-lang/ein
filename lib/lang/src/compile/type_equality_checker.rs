@@ -38,35 +38,39 @@ impl TypeEqualityChecker {
     }
 }
 
-#[cfg(tests)]
+#[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ast::*;
+    use crate::{ast::*, debug::SourceInformation, types};
 
     #[test]
     fn equal() {
-        let record_type = types::Record::new("Foo", vec![], SourceInformation::dummy());
-        let reference_type = types::Reference::new("Foo", SourceInformation::dummy());
+        let record_type = Type::from(types::Record::new(
+            "Foo",
+            vec![],
+            SourceInformation::dummy(),
+        ));
+        let reference_type = Type::from(types::Reference::new("Foo", SourceInformation::dummy()));
 
-        let module = Module::with_definitions_and_type_definitions(
+        let module = Module::from_definitions_and_type_definitions(
             vec![TypeDefinition::new("Foo", record_type.clone())],
             vec![],
         );
         let reference_type_resolver = ReferenceTypeResolver::new(&module);
         let type_equality_checker = TypeEqualityChecker::new(reference_type_resolver);
 
-        for ((one, other), result) in &[
+        let cases: &[((Type, Type), bool)] = &[
             (
                 (
-                    types::Boolean::new(SourceInformation::dummy()),
-                    types::Boolean::new(SourceInformation::dummy()),
+                    types::Boolean::new(SourceInformation::dummy()).into(),
+                    types::Boolean::new(SourceInformation::dummy()).into(),
                 ),
                 true,
             ),
             (
                 (
-                    types::Boolean::new(SourceInformation::dummy()),
-                    types::None::new(SourceInformation::dummy()),
+                    types::Boolean::new(SourceInformation::dummy()).into(),
+                    types::None::new(SourceInformation::dummy()).into(),
                 ),
                 false,
             ),
@@ -78,18 +82,20 @@ mod tests {
                 (
                     types::Union::new(
                         vec![
-                            types::Boolean::new(SourceInformation::dummy()),
-                            types::None::new(SourceInformation::dummy()),
+                            types::Boolean::new(SourceInformation::dummy()).into(),
+                            types::None::new(SourceInformation::dummy()).into(),
                         ],
                         SourceInformation::dummy(),
-                    ),
+                    )
+                    .into(),
                     types::Union::new(
                         vec![
-                            types::Boolean::new(SourceInformation::dummy()),
-                            types::None::new(SourceInformation::dummy()),
+                            types::Boolean::new(SourceInformation::dummy()).into(),
+                            types::None::new(SourceInformation::dummy()).into(),
                         ],
                         SourceInformation::dummy(),
-                    ),
+                    )
+                    .into(),
                 ),
                 true,
             ),
@@ -97,19 +103,21 @@ mod tests {
                 (
                     types::Union::new(
                         vec![
-                            types::Boolean::new(SourceInformation::dummy()),
-                            types::None::new(SourceInformation::dummy()),
-                            types::Number::new(SourceInformation::dummy()),
+                            types::Boolean::new(SourceInformation::dummy()).into(),
+                            types::None::new(SourceInformation::dummy()).into(),
+                            types::Number::new(SourceInformation::dummy()).into(),
                         ],
                         SourceInformation::dummy(),
-                    ),
+                    )
+                    .into(),
                     types::Union::new(
                         vec![
-                            types::Boolean::new(SourceInformation::dummy()),
-                            types::None::new(SourceInformation::dummy()),
+                            types::Boolean::new(SourceInformation::dummy()).into(),
+                            types::None::new(SourceInformation::dummy()).into(),
                         ],
                         SourceInformation::dummy(),
-                    ),
+                    )
+                    .into(),
                 ),
                 false,
             ),
@@ -117,23 +125,27 @@ mod tests {
                 (
                     types::Union::new(
                         vec![
-                            types::None::new(SourceInformation::dummy()),
+                            types::None::new(SourceInformation::dummy()).into(),
                             record_type.clone(),
                         ],
                         SourceInformation::dummy(),
-                    ),
+                    )
+                    .into(),
                     types::Union::new(
                         vec![
-                            types::None::new(SourceInformation::dummy()),
+                            types::None::new(SourceInformation::dummy()).into(),
                             reference_type.clone(),
                         ],
                         SourceInformation::dummy(),
-                    ),
+                    )
+                    .into(),
                 ),
                 true,
             ),
-        ] {
-            assert_eq!(type_equality_checker.equal(one, other), result);
+        ];
+
+        for ((one, other), result) in cases {
+            assert_eq!(type_equality_checker.equal(one, other), Ok(*result));
         }
     }
 }
