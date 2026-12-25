@@ -1,6 +1,7 @@
 use std::{
     alloc::{alloc, dealloc, Layout},
-    ptr::{drop_in_place, null, NonNull},
+    mem::size_of,
+    ptr::{addr_of, drop_in_place, null, NonNull},
     sync::atomic::{fence, AtomicUsize, Ordering},
 };
 
@@ -20,15 +21,13 @@ struct ArcInner {
 
 impl ArcBlock {
     pub fn new(layout: Layout) -> Self {
-        if layout.size() == 0 {
-            Self::null()
-        } else {
-            let pointer = unsafe { &mut *(alloc(Self::inner_layout(layout)) as *mut ArcInner) };
+        unsafe {
+            let pointer = alloc(Self::inner_layout(layout)) as *mut ArcInner;
 
-            pointer.count = AtomicUsize::new(INITIAL_COUNT);
+            (*pointer).count = AtomicUsize::new(INITIAL_COUNT);
 
             Self {
-                pointer: &pointer.payload as *const () as *const u8,
+                pointer: addr_of!((*pointer).payload) as *const u8,
             }
         }
     }
@@ -37,16 +36,16 @@ impl ArcBlock {
         Self { pointer: null() }
     }
 
-    pub fn ptr(&self) -> *const u8 {
-        if self.is_null() {
-            NonNull::<ArcInner>::dangling().as_ptr() as *const u8
+    pub fn ptr<T>(&self) -> *const T {
+        if size_of::<T>() == 0 {
+            NonNull::dangling().as_ptr()
         } else {
-            &self.inner().payload as *const () as *const u8
+            unsafe { addr_of!((*self.inner_pointer()).payload) as *const T }
         }
     }
 
-    pub fn ptr_mut(&mut self) -> *mut u8 {
-        self.ptr() as *mut u8
+    pub fn ptr_mut<T>(&mut self) -> *mut T {
+        self.ptr::<T>() as *mut T
     }
 
     pub fn is_null(&self) -> bool {
@@ -92,7 +91,7 @@ impl ArcBlock {
             fence(Ordering::Acquire);
 
             unsafe {
-                drop_in_place(self.inner_pointer() as *mut T);
+                drop_in_place(self.ptr_mut::<T>());
 
                 // This layout is expected not to be used.
                 dealloc(
@@ -120,11 +119,14 @@ mod tests {
 
     #[test]
     fn get_pointer_of_null() {
+        #[repr(align(16))]
+        struct Payload;
+
         let mut block = ArcBlock::null();
 
-        assert!(!block.ptr().is_null());
-        assert_eq!(block.ptr() as usize % align_of::<ArcInner>(), 0);
-        assert_eq!(block.ptr_mut() as *const u8, block.ptr());
+        assert!(block.ptr::<Payload>().is_aligned());
+        assert!(!block.ptr::<Payload>().is_null());
+        assert_eq!(block.ptr_mut::<Payload>() as *const _, block.ptr());
     }
 
     #[test]
