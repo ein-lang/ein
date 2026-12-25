@@ -27,7 +27,7 @@ impl ArcBuffer {
                         .pad_to_align(),
                 );
 
-                unsafe { *(block.ptr_mut() as *mut usize) = length }
+                unsafe { *block.ptr_mut::<usize>() = length }
 
                 block
             },
@@ -39,7 +39,7 @@ impl ArcBuffer {
             if self.block.is_null() {
                 std::slice::from_raw_parts(core::ptr::NonNull::dangling().as_ptr(), 0)
             } else {
-                let inner = &*(self.block.ptr() as *const ArcBufferInner);
+                let inner = &*self.block.ptr::<ArcBufferInner>();
 
                 std::slice::from_raw_parts(&inner.first_byte, inner.length)
             }
@@ -51,7 +51,7 @@ impl ArcBuffer {
             if self.block.is_null() {
                 std::slice::from_raw_parts_mut(core::ptr::NonNull::dangling().as_ptr(), 0)
             } else {
-                let inner = &mut *(self.block.ptr() as *mut ArcBufferInner);
+                let inner = &mut *self.block.ptr_mut::<ArcBufferInner>();
 
                 std::slice::from_raw_parts_mut(&mut inner.first_byte, inner.length)
             }
