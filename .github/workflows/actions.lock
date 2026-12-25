@@ -3,6 +3,7 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/dependabot.yaml': []
     '.github/workflows/test.yaml':
         - 'actions/checkout@v7.0.1'
         - 'raviqqe/enable-homebrew@v1.0.6'
