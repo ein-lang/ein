@@ -5,8 +5,8 @@ jobs:
   unit-test:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: raviqqe/enable-homebrew@main
+      - uses: actions/checkout@v7.0.1
+      - uses: raviqqe/enable-homebrew@v1.0.6
       - run: tools/ci/setup.sh
       - run: cargo test
         env:
@@ -14,29 +14,29 @@ jobs:
   integration-test:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: raviqqe/enable-homebrew@main
+      - uses: actions/checkout@v7.0.1
+      - uses: raviqqe/enable-homebrew@v1.0.6
       - run: tools/ci/setup.sh
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@v1.349.0
       - run: sudo apt update --fix-missing
       - run: sudo apt install clang valgrind
       - run: tools/integration_test.sh
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - run: cargo fmt -- --check
   lint:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: raviqqe/enable-homebrew@main
+      - uses: actions/checkout@v7.0.1
+      - uses: raviqqe/enable-homebrew@v1.0.6
       - run: tools/ci/setup.sh
       - run: cargo clippy -- -D warnings
   spell-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: streetsidesoftware/cspell-action@main
+      - uses: actions/checkout@v7.0.1
+      - uses: streetsidesoftware/cspell-action@v10.0.0
         with:
           files: "**/*.{feature,md,rs}"
