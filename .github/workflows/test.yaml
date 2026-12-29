@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: ruby/setup-ruby@v1.349.0
+      - uses: ruby/setup-ruby@v1.351.0
         with:
           bundler-cache: true
       - uses: raviqqe/enable-homebrew@v1.0.6
